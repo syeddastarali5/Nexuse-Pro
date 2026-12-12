@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e0e10;--card:#17171a;--line:#2a2a2f;--tx:#f2f2f2;--mut:#9a9aa3;--ac:#FF6B00}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 'DM Sans',sans-serif}
+h1,h2{font-family:'Chakra Petch',sans-serif;margin:0 0 12px}.w{max-width:1000px;margin:auto;padding:16px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+input,select,textarea{width:100%;padding:10px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--tx);font:inherit}
+label{font-size:13px;color:var(--mut);display:block}.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:12px}
+.btn{background:var(--card);color:var(--tx);border:1px solid var(--line);padding:8px 12px;border-radius:6px;cursor:pointer;font:inherit}.btn.p{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:700}
+.btn:disabled{opacity:.5}table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}
+.cfg{color:var(--mut);font-size:13px;word-break:break-all}#toast{position:fixed;bottom:16px;right:16px;background:var(--ac);color:#fff;padding:10px 16px;border-radius:6px;display:none}
+.tw{overflow-x:auto}:focus-visible{outline:2px solid var(--ac)}
+</style></head><body><div class="w">
+<h1>Owner admin</h1><p><a href="index.html" style="color:var(--ac)">Back to store</a></p>
+<div class="box"><h2>Active store config</h2><div class="cfg" id="cfg"></div></div>
+<form class="box" id="login"><h2>Sign in</h2><div class="g"><div><label>Email</label><input id="em" type="email" autocomplete="username"></div><div><label>Password</label><input id="pw" type="password" autocomplete="current-password"></div></div><button class="btn p" id="in" type="submit">Sign in</button></form>
+<div id="app" hidden>
+<form class="box" id="pf" novalidate><h2 id="ft">Add product</h2><div class="g">
+<div><label>Title *</label><input id="title"></div>
+<div><label>Category *</label><select id="category"></select></div>
+<div><label>Badge</label><input id="badge"></div>
+<div><label>Price *</label><input id="price" type="number" min="0"></div>
+<div><label>Old price</label><input id="old_price" type="number" min="0"></div>
+<div><label>Image filename or full URL</label><input id="image_url"></div></div>
+<label>Specs</label><textarea id="specs" rows="2"></textarea>
+<label style="margin:10px 0"><input id="featured" type="checkbox" style="width:auto"> Featured</label>
+<button class="btn p" id="save" type="submit">Save product</button> <button class="btn" id="reset" type="button">Clear form</button></form>
+<div class="box tw"><h2>Products</h2><table><thead><tr><th>Title</th><th>Category</th><th>Price</th><th>Featured</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+<button class="btn" id="out">Sign out</button></div></div><div id="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+// ===== MASTER CONFIG: keep identical to index.html =====
+const MASTER_CONFIG = {
+  shopName: "TechHaven Master Showcase",
+  subName: "MASTER SHOWCASE (DEMO)",
+  phoneCall: "+92 300 1234567",
+  whatsappNumber: "923001234567",
+  whatsappWelcomeMsg: "Assalam-o-Alaikum! Mujhe aapki website se yeh item inquire/order karna hai:",
+  location: "Main Market, Hall Road, Lahore, Pakistan",
+  currencySymbol: "Rs. ",
+  imageBaseUrl: "https://raw.githubusercontent.com/YOUR_GITHUB_USER/YOUR_REPO/main/assets/",
+  themeDefault: "dark",
+  isDemoMode: true,
+  supabaseUrl: "YOUR_SUPABASE_URL",
+  supabaseAnonKey: "YOUR_SUPABASE_ANON_KEY"
+};
+// ===== END MASTER CONFIG =====
+const C=MASTER_CONFIG,$=id=>document.getElementById(id);
+const CATS=["Processors & CPUs","Desktops & Towers","Motherboards & Combos","RAM & SSD","Power & Parts","Monitors","Bulk Deals"];
+const esc=s=>String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+$("cfg").innerHTML=Object.keys(C).map(k=>{let v=C[k];
+ if(k==="supabaseAnonKey")v=(v&&!v.startsWith("YOUR_"))?"Configured (hidden)":"Not set";
+ else if(k==="supabaseUrl"&&v.startsWith("YOUR_"))v="Not set";
+ return `<b>${esc(k)}</b>: ${esc(v)}`}).join("<br>");
+$("category").innerHTML=CATS.map(c=>`<option>${esc(c)}</option>`).join("");
+let sb,editId=null,list=[];
+const toast=m=>{const t=$("toast");t.textContent=m;t.style.display="block";setTimeout(()=>t.style.display="none",2800)};
+if(C.supabaseUrl.startsWith("YOUR_")){$("login").innerHTML="<h2>Supabase not configured</h2><p>Set supabaseUrl and supabaseAnonKey in MASTER_CONFIG, then reload.</p>"}
+else{sb=supabase.createClient(C.supabaseUrl,C.supabaseAnonKey);sb.auth.getSession().then(({data})=>show(!!data.session))}
+function show(on){$("login").hidden=on;$("app").hidden=!on;if(on)load()}
+$("login").onsubmit=async ev=>{ev.preventDefault();$("in").disabled=true;
+ const {error}=await sb.auth.signInWithPassword({email:$("em").value.trim(),password:$("pw").value});
+ $("in").disabled=false;error?toast("Sign-in failed: "+error.message):show(true)};
+$("out").onclick=async()=>{await sb.auth.signOut();show(false)};
+async function load(){$("rows").innerHTML="<tr><td colspan=5>Loading...</td></tr>";
+ const {data,error}=await sb.from("products").select("*").order("created_at",{ascending:false});
+ if(error)return toast("Load failed: "+error.message);list=data;
+ $("rows").innerHTML=data.map(p=>`<tr><td>${esc(p.title)}</td><td>${esc(p.category)}</td><td>${C.currencySymbol}${Number(p.price).toLocaleString("en-US")}</td>
+ <td><input type="checkbox" ${p.featured?"checked":""} data-f="${p.id}" style="width:auto"></td>
+ <td><button class="btn" data-e="${p.id}">Edit</button> <button class="btn" data-d="${p.id}">Delete</button></td></tr>`).join("")||"<tr><td colspan=5>No products yet. Add your first one above.</td></tr>"}
+const F=["title","category","badge","price","old_price","specs","image_url"];
+function clearForm(){editId=null;F.forEach(f=>$(f).value="");$("category").value=CATS[0];$("featured").checked=false;$("ft").textContent="Add product"}
+$("reset").onclick=clearForm;
+$("pf").onsubmit=async ev=>{ev.preventDefault();
+ const row={};F.forEach(f=>row[f]=$(f).value.trim()||null);row.featured=$("featured").checked;
+ if(!row.title||row.price===null||isNaN(+row.price))return toast("Title and a valid price are required");
+ row.price=+row.price;row.old_price=row.old_price?+row.old_price:null;
+ $("save").disabled=true;
+ const {error}=editId?await sb.from("products").update(row).eq("id",editId):await sb.from("products").insert(row);
+ $("save").disabled=false;if(error)return toast("Save failed: "+error.message);
+ toast(editId?"Product updated":"Product added");clearForm();load()};
+$("rows").onclick=async e=>{const el=e.target.closest?e.target:e.target.parentElement;if(!el)return;
+ const ed=el.closest("[data-e]"),de=el.closest("[data-d]");
+ if(ed){const p=list.find(x=>String(x.id)===String(ed.dataset.e));if(!p)return toast("Product not found, reload the list");
+  editId=p.id;F.forEach(f=>$(f).value=p[f]??"");$("category").value=CATS.includes(p.category)?p.category:CATS[0];
+  $("featured").checked=!!p.featured;$("ft").textContent="Edit product";scrollTo(0,0)}
+ if(de&&confirm("Delete this product?")){const {error}=await sb.from("products").delete().eq("id",de.dataset.d);
+  if(editId!==null&&String(editId)===String(de.dataset.d))clearForm();toast(error?"Delete failed: "+error.message:"Product deleted");load()}};
+$("rows").onchange=async e=>{const t=e.target;if(!t.dataset.f)return;
+ const {error}=await sb.from("products").update({featured:t.checked}).eq("id",t.dataset.f);
+ if(error){t.checked=!t.checked;toast("Update failed: "+error.message)}else toast("Featured updated")};
+</script></body></html>

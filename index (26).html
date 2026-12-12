@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Computer & Electronics Showcase</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e0e10;--card:#17171a;--line:#2a2a2f;--tx:#f2f2f2;--mut:#9a9aa3;--ac:#FF6B00;--act:#fff}
+[data-theme=amber-gold]{--bg:#12100a;--card:#1c1810;--line:#3a3220;--ac:#f2b705;--act:#1a1300}
+[data-theme=light]{--bg:#f5f5f7;--card:#fff;--line:#e0e0e6;--tx:#17171a;--mut:#62626b;--ac:#e55d00;--act:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 'DM Sans',sans-serif}
+h1,h2,h3,.brand{font-family:'Chakra Petch',sans-serif;margin:0}a{color:inherit}
+.demo{background:var(--ac);color:var(--act);text-align:center;padding:6px 12px;font-size:13px}
+header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar{max-width:1200px;margin:auto;padding:10px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.brand{font-size:20px;font-weight:700}.tag{font-size:11px;border:1px solid var(--ac);color:var(--ac);padding:1px 8px;border-radius:4px}
+.sp{flex:1}.themes button,.btn{background:var(--card);color:var(--tx);border:1px solid var(--line);padding:8px 12px;border-radius:6px;cursor:pointer;font:inherit}
+.themes button.on,.btn.p{background:var(--ac);border-color:var(--ac);color:var(--act);font-weight:700}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+main{max-width:1200px;margin:auto;padding:0 16px}
+.hero{margin:20px 0;padding:44px 28px;border:1px solid var(--line);border-radius:12px;background:radial-gradient(circle at 85% 20%,color-mix(in srgb,var(--ac) 28%,transparent),transparent 55%),var(--card)}
+.hero h1{font-size:clamp(30px,6vw,56px);line-height:1.05;max-width:640px}.hero h1 span{color:var(--ac)}
+.hero p{color:var(--mut);max-width:520px}.feat{display:flex;gap:18px;flex-wrap:wrap;margin-top:18px;color:var(--mut);font-size:13px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}.tools input{flex:1;min-width:220px;padding:11px 14px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--tx);font:inherit}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.pills .btn.on{background:var(--ac);color:var(--act);border-color:var(--ac)}
+.flash{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:24px 0 12px}
+.cd{display:flex;gap:8px}.cd div{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:4px 10px;text-align:center;font:700 18px 'Chakra Petch'}.cd small{display:block;font:400 10px 'DM Sans';color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:14px;margin-bottom:28px}
+.pc{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.pc img{width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--line)}
+.bd{position:absolute;top:8px;left:8px;background:var(--ac);color:var(--act);font-size:11px;font-weight:700;padding:2px 8px;border-radius:4px}
+.pb{padding:12px;display:flex;flex-direction:column;gap:6px;flex:1}.pb h3{font-size:15px}.sp2{color:var(--mut);font-size:13px;flex:1}
+.pr{font:700 19px 'Chakra Petch';color:var(--ac)}.pr s{font:400 13px 'DM Sans';color:var(--mut);margin-left:6px}
+.st{color:var(--ac);font-size:13px}.acts{display:flex;gap:6px}.acts .btn{flex:1;padding:8px 6px;font-size:13px}
+.empty{color:var(--mut);padding:30px;text-align:center;grid-column:1/-1}
+#drawer{position:fixed;inset:0 0 0 auto;width:min(400px,100%);background:var(--bg);border-left:1px solid var(--line);z-index:40;transform:translateX(100%);transition:transform .25s;display:flex;flex-direction:column;padding:16px}
+#drawer.open{transform:none}#items{flex:1;overflow:auto}.it{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+footer{border-top:1px solid var(--line);margin-top:30px;padding:24px 16px;text-align:center;color:var(--mut);font-size:13px}
+@media(prefers-reduced-motion:reduce){#drawer{transition:none}}
+</style></head>
+<body>
+<div class="demo" id="demo"></div>
+<header><div class="bar">
+ <span class="brand" id="shop"></span><span class="tag" id="sub"></span><span class="sp"></span>
+ <div class="themes" id="themes"></div>
+ <a class="btn" id="call">Call</a><a class="btn" id="wa" target="_blank" rel="noopener">WhatsApp</a>
+ <button class="btn p" id="cartBtn">Inquiry (<span id="cnt">0</span>)</button>
+</div></header>
+<main>
+<section class="hero"><h1>Laptops, branded PCs &amp; <span>parts</span> you can trust</h1>
+<p>Tested CPUs, boards, RAM and SSDs, bulk lab deals, plus repair and setup services. Order straight on WhatsApp.</p>
+<div class="feat"><span>Tested before sale</span><span>Bulk and wholesale rates</span><span>Repair and setup</span><span>Fast WhatsApp reply</span></div></section>
+<div class="tools"><input id="q" type="search" placeholder="Search CPU, RAM, Dell, SSD..." aria-label="Search products"></div>
+<div class="pills" id="pills"></div>
+<div class="flash"><h2>Flash deals and bulk stock</h2><div class="cd" id="cd"></div></div>
+<div class="grid" id="flash"></div>
+<h2 style="margin-bottom:12px">All products</h2>
+<div class="grid" id="grid"></div>
+</main>
+<aside id="drawer" aria-label="Inquiry cart"><div class="flash" style="margin-top:0"><h2>Your inquiry</h2><button class="btn" id="close">Close</button></div>
+<div id="items"></div><p id="tot" class="pr"></p><button class="btn p" id="send">Send on WhatsApp</button></aside>
+<footer><p id="loc"></p><p id="disc"></p><a href="admin.html">Owner admin</a></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+// ===== MASTER CONFIG: edit only this block per client =====
+const MASTER_CONFIG = {
+  shopName: "TechHaven Master Showcase",
+  subName: "MASTER SHOWCASE (DEMO)",
+  phoneCall: "+92 300 1234567",
+  whatsappNumber: "923001234567",
+  whatsappWelcomeMsg: "Assalam-o-Alaikum! Mujhe aapki website se yeh item inquire/order karna hai:",
+  location: "Main Market, Hall Road, Lahore, Pakistan",
+  currencySymbol: "Rs. ",
+  imageBaseUrl: "https://raw.githubusercontent.com/YOUR_GITHUB_USER/YOUR_REPO/main/assets/",
+  themeDefault: "dark",
+  isDemoMode: true,
+  supabaseUrl: "YOUR_SUPABASE_URL",
+  supabaseAnonKey: "YOUR_SUPABASE_ANON_KEY"
+};
+// ===== END MASTER CONFIG =====
+const C=MASTER_CONFIG,$=id=>document.getElementById(id);
+const CATS=["All","Processors & CPUs","Desktops & Towers","Motherboards & Combos","RAM & SSD","Power & Parts","Monitors","Bulk Deals"];
+const S=(id,title,category,badge,price,old_price,specs,image_url,featured)=>({id,title,category,badge,price,old_price,specs,image_url,featured});
+const SAMPLE=[
+S(1,"Intel Core i7-4790 Processor","Processors & CPUs","Tested",16500,19000,"LGA1150, 4-Core/8-Thread, Tested","core-i7-4790-cpu.jpg",true),
+S(2,"Dell OptiPlex 9020 Tower Casing + Motherboard Combo","Motherboards & Combos","Combo",14500,16500,"LGA1150, Tower Casing + Board","optiplex-9020-combo.jpg",false),
+S(3,"Dell OptiPlex 7010 Tower Desktop","Desktops & Towers","Clean Unit",18500,null,"Branded Chassis, Clean Unit","optiplex-7010-tower.jpg",false),
+S(4,"Dell OptiPlex 9020 System Board","Motherboards & Combos",null,9500,null,"DDR3 Slots, Tested Motherboard","optiplex-9020-board.jpg",false),
+S(5,"Genuine Dell 290W Power Supply (PSU)","Power & Parts","Genuine",4500,5500,"290W, Tested Cables","dell-290w-psu.jpg",false),
+S(6,"8GB DDR3 Desktop RAM Stick","RAM & SSD","Hot",3800,4500,"1600MHz, Tested Module","ddr3-8gb-ram.jpg",true),
+S(7,'240GB 2.5" SATA SSD',"RAM & SSD","Sale",5200,6500,"Fast Boot & Storage Upgrade","sata-ssd-240gb.jpg",true),
+S(8,'Dell 19" LED Monitor',"Monitors",null,9800,null,"Clean Display, Stand Included","dell-19-led-monitor.jpg",false),
+S(9,"Bulk Lot: 5x Branded Desktop Towers","Bulk Deals","Wholesale",85000,95000,"Wholesale / Lab Deal, 5 Units","bulk-lot-5x-towers.jpg",true),
+S(10,"Dell OptiPlex 9010 Tower + Motherboard Setup","Desktops & Towers","New",17500,null,"Tower + Motherboard Setup","Optiplex-9010.jpg",false)];
+let products=SAMPLE,cart=[],cat="All",q="";
+const esc=s=>String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const money=n=>C.currencySymbol+Number(n).toLocaleString("en-US");
+const img=u=>!u?"":/^https?:/i.test(u)?u:C.imageBaseUrl+u;
+const FB="data:image/svg+xml;utf8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><rect width="400" height="300" fill="#2a2a2f"/><text x="200" y="155" fill="#9a9aa3" font-size="18" text-anchor="middle" font-family="sans-serif">Image unavailable</text></svg>');
+const wa=t=>"https://wa.me/"+C.whatsappNumber+"?text="+encodeURIComponent(t);
+function card(p){const rate=(4+((p.id*7)%10)/10).toFixed(1);
+return `<article class="pc">${p.badge?`<span class="bd">${esc(p.badge)}</span>`:""}
+<img loading="lazy" src="${esc(img(p.image_url))}" alt="${esc(p.title)}" onerror="this.onerror=null;this.src='${FB}'">
+<div class="pb"><h3>${esc(p.title)}</h3><div class="sp2">${esc(p.specs)}</div><div class="st">&#9733; ${rate}</div>
+<div class="pr">${money(p.price)}${p.old_price?`<s>${money(p.old_price)}</s>`:""}</div>
+<div class="acts"><button class="btn" data-add="${p.id}">Add to inquiry</button><a class="btn p" target="_blank" rel="noopener" href="${wa(C.whatsappWelcomeMsg+"\n"+p.title+" - "+money(p.price))}">Order now</a></div></div></article>`}
+function render(){
+ const f=products.filter(p=>(cat==="All"||p.category===cat)&&(p.title+" "+(p.specs||"")).toLowerCase().includes(q));
+ $("grid").innerHTML=f.map(card).join("")||'<p class="empty">No products match. Try another search or category.</p>';
+ const fl=products.filter(p=>p.featured||p.category==="Bulk Deals");
+ $("flash").innerHTML=fl.map(card).join("");
+ $("pills").innerHTML=CATS.map(c=>`<button class="btn ${c===cat?"on":""}" data-cat="${esc(c)}">${esc(c)}</button>`).join("");
+ $("cnt").textContent=cartItems().length;
+}
+function renderCart(){
+ const its=cartItems();
+ $("items").innerHTML=its.map(p=>`<div class="it"><span>${esc(p.title)}<br><b>${money(p.price)}</b></span><button class="btn" data-rm="${p.id}">Remove</button></div>`).join("")||'<p class="empty">Your inquiry is empty. Add items to send one message.</p>';
+ $("tot").textContent="Total: "+money(its.reduce((a,p)=>a+Number(p.price),0));
+ $("send").disabled=!its.length;$("cnt").textContent=its.length;
+}
+const sameId=(a,b)=>String(a)===String(b);
+const cartItems=()=>cart.map(id=>products.find(p=>sameId(p.id,id))).filter(Boolean);
+document.addEventListener("click",e=>{
+ const el=e.target.closest?e.target:e.target.parentElement;if(!el)return;
+ const c=el.closest("[data-cat]"),a=el.closest("[data-add]"),r=el.closest("[data-rm]"),t=el.closest("[data-theme]");
+ if(c){cat=c.dataset.cat;render()}
+ if(a){const id=a.dataset.add;if(!cart.some(x=>sameId(x,id)))cart.push(id);renderCart();$("drawer").classList.add("open")}
+ if(r){cart=cart.filter(x=>!sameId(x,r.dataset.rm));renderCart()}
+ if(t)setTheme(t.dataset.theme)});
+$("q").oninput=e=>{q=e.target.value.toLowerCase();render()};
+$("cartBtn").onclick=()=>{renderCart();$("drawer").classList.add("open")};
+$("close").onclick=()=>$("drawer").classList.remove("open");
+$("send").onclick=()=>{const its=cartItems();
+ if(!its.length){renderCart();return}
+ const lines=its.map((p,i)=>(i+1)+". "+p.title+" - "+money(p.price)).join("\n");
+ window.open(wa(C.whatsappWelcomeMsg+"\n\n"+lines+"\n\nTotal: "+money(its.reduce((a,p)=>a+Number(p.price),0))),"_blank","noopener")};
+function setTheme(t){document.documentElement.dataset.theme=t;
+ $("themes").innerHTML=[["dark","Dark"],["amber-gold","Amber"],["light","Light"]].map(([k,n])=>`<button class="${k===t?"on":""}" data-theme="${k}">${n}</button>`).join("")}
+// Countdown (resets every 48h cycle)
+let end;try{end=+localStorage.getItem("fd_end")}catch(e){}
+if(!end||end<Date.now()){end=Date.now()+48*36e5;try{localStorage.setItem("fd_end",end)}catch(e){}}
+function tickCountdown(){let s=Math.max(0,Math.floor((end-Date.now())/1e3));
+ $("cd").innerHTML=[["Days",86400],["Hrs",3600],["Min",60],["Sec",1]].map(([l,d])=>{const n=Math.floor(s/d);s%=d;return `<div>${String(n).padStart(2,"0")}<small>${l}</small></div>`}).join("")}
+tickCountdown();setInterval(tickCountdown,1000);
+// Init
+$("shop").textContent=C.shopName;$("sub").textContent=C.subName;$("loc").textContent=C.location+" | "+C.phoneCall;
+$("call").href="tel:"+C.phoneCall.replace(/\s/g,"");$("wa").href=wa(C.whatsappWelcomeMsg);
+$("demo").hidden=!C.isDemoMode;$("disc").hidden=!C.isDemoMode;
+const dn="Demo mode: sample images, specs, prices and contact numbers are shown. The final website will use your shop name, logo, photos, specs, prices and WhatsApp/phone number.";
+$("demo").textContent=dn;$("disc").textContent=dn;
+document.title=C.shopName;setTheme(C.themeDefault);render();
+(async()=>{if(C.supabaseUrl.startsWith("YOUR_")||!window.supabase)return;
+ try{const sb=supabase.createClient(C.supabaseUrl,C.supabaseAnonKey);
+ const {data,error}=await sb.from("products").select("*").order("created_at",{ascending:false});
+ if(!error&&data&&data.length){products=data;render()}}catch(e){console.warn("Using sample catalog",e)}})();
+</script></body></html>
